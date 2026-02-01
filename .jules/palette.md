@@ -1,0 +1,3 @@
+## 2026-02-01 - Accessibility in Progress Bars
+**Learning:** Custom UI components like `ProgressBar` often lack semantic roles (`role="progressbar"`) and value attributes (`aria-valuenow`), making them invisible or confusing to screen readers. Wrapping visual components without spreading `...props` to the root element prevents consumers from adding necessary accessibility attributes like `aria-label`.
+**Action:** Always extend `React.HTMLAttributes<HTMLDivElement>` (or appropriate type) for component props and spread `...props` to the root container. Ensure default ARIA roles and values are set, while allowing overrides.

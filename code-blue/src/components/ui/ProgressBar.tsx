@@ -6,14 +6,13 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 
-export interface ProgressBarProps {
+export interface ProgressBarProps extends React.HTMLAttributes<HTMLDivElement> {
     value: number;
     max: number;
     variant?: 'default' | 'time' | 'energy' | 'stress' | 'health';
     size?: 'sm' | 'md' | 'lg';
     showLabel?: boolean;
     label?: string;
-    className?: string;
     animate?: boolean;
 }
 
@@ -48,15 +47,25 @@ export const ProgressBar: React.FC<ProgressBarProps> = ({
     label,
     className = '',
     animate = true,
+    ...props
 }) => {
     const percentage = Math.min(Math.max((value / max) * 100, 0), 100);
+    const ariaLabel = props['aria-label'] || label;
 
     return (
-        <div className={`w-full ${className}`}>
+        <div
+            className={`w-full ${className}`}
+            role="progressbar"
+            aria-valuenow={value}
+            aria-valuemin={0}
+            aria-valuemax={max}
+            aria-label={ariaLabel}
+            {...props}
+        >
             {(showLabel || label) && (
                 <div className="flex justify-between items-center mb-1 text-xs uppercase tracking-wider font-semibold text-gray-400">
-                    <span>{label}</span>
-                    {showLabel && <span>{Math.round(value)}/{max}</span>}
+                    <span aria-hidden="true">{label}</span>
+                    {showLabel && <span aria-hidden="true">{Math.round(value)}/{max}</span>}
                 </div>
             )}
             <div className={`
