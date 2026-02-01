@@ -119,7 +119,7 @@ const CaseCard: React.FC<CaseCardProps> = ({
 // MAIN COMPONENT
 // ============================================
 
-export const CaseQueue: React.FC<CaseQueueProps> = ({
+const CaseQueueComponent: React.FC<CaseQueueProps> = ({
     activeCases,
     waitingCases = [],
     onSelectCase,
@@ -216,4 +216,5 @@ export const CaseQueue: React.FC<CaseQueueProps> = ({
     );
 };
 
+export const CaseQueue = React.memo(CaseQueueComponent);
 export default CaseQueue;

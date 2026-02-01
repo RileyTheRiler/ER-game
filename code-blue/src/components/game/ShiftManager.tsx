@@ -3,7 +3,7 @@
 
 'use client';
 
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState, useRef, useCallback } from 'react';
 import { useGameState, useShift, usePlayer, useBoard } from '@/hooks/useGameState';
 import { ShiftStartScreen } from './ShiftStartScreen';
 import { ShiftEndScreen } from './ShiftEndScreen';
@@ -93,32 +93,32 @@ export const ShiftManager: React.FC<ShiftManagerProps> = ({
     // HANDLERS
     // ============================================
 
-    const handleStartShift = () => {
+    const handleStartShift = useCallback(() => {
         startShift();
         // seed initial cases
         addCase(generateCase(shiftNumber + 1, 1)); // Use next shift number for generation
         setPhase('GAMEPLAY');
-    };
+    }, [startShift, addCase, shiftNumber, setPhase]);
 
-    const handleCaseSelect = (caseId: string) => {
+    const handleCaseSelect = useCallback((caseId: string) => {
         setSelectedCaseId(caseId);
-    };
+    }, []);
 
-    const handleEnterEncounter = () => {
+    const handleEnterEncounter = useCallback(() => {
         if (selectedCaseId) {
             setPhase('PATIENT_ENCOUNTER');
             setViewMode('ENCOUNTER');
         }
-    };
+    }, [selectedCaseId, setPhase]);
 
-    const handleEncounterComplete = (outcome: string) => {
+    const handleEncounterComplete = useCallback((_outcome: string) => {
         if (selectedCaseId) {
             completeCase(selectedCaseId);
             setSelectedCaseId(null);
             setViewMode('QUEUE');
             setPhase('GAMEPLAY');
         }
-    };
+    }, [selectedCaseId, completeCase, setPhase]);
 
     // ============================================
     // RENDER
