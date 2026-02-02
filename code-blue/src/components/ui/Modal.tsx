@@ -3,7 +3,7 @@
 
 'use client';
 
-import React, { useEffect, useCallback } from 'react';
+import React, { useEffect, useCallback, useId } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { createPortal } from 'react-dom';
 
@@ -36,6 +36,8 @@ export const Modal: React.FC<ModalProps> = ({
     closeOnOverlayClick = true,
     closeOnEscape = true,
 }) => {
+    const titleId = useId();
+
     // Close on Escape key
     const handleKeyDown = useCallback((e: KeyboardEvent) => {
         if (e.key === 'Escape' && closeOnEscape) {
@@ -81,17 +83,21 @@ export const Modal: React.FC<ModalProps> = ({
               bg-gray-900 border border-gray-700 rounded-xl
               shadow-2xl
             `}
+                        role="dialog"
+                        aria-modal="true"
+                        aria-labelledby={title ? titleId : undefined}
                     >
                         {/* Header */}
                         {(title || showCloseButton) && (
                             <div className="flex items-center justify-between px-6 py-4 border-b border-gray-700">
                                 {title && (
-                                    <h2 className="text-lg font-semibold text-white">{title}</h2>
+                                    <h2 id={titleId} className="text-lg font-semibold text-white">{title}</h2>
                                 )}
                                 {showCloseButton && (
                                     <button
                                         onClick={onClose}
                                         className="text-gray-400 hover:text-white transition-colors p-1"
+                                        aria-label="Close modal"
                                     >
                                         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
