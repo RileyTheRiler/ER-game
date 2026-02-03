@@ -2,39 +2,54 @@
 // Custom hooks for accessing game state
 
 import { useCallback, useMemo } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import { useGameStore } from '@/store/gameStore';
-import type { SkillId, GamePhase, BoardEntry } from '@/types';
-import type { RelationshipChange } from '@/types/character';
+import type { SkillId } from '@/types';
 
 // ============================================
-// CORE GAME STATE HOOK
+// CORE GAME STATE HOOKS
 // ============================================
 
+/**
+ * Lightweight hook for phase management only.
+ * Use this to avoid re-renders when other game state changes.
+ */
+export const useGamePhase = () => {
+    return useGameStore(useShallow(state => ({
+        phase: state.currentPhase,
+        previousPhase: state.previousPhase,
+        setPhase: state.setPhase,
+    })));
+};
+
+/**
+ * General purpose game state hook.
+ * WARNING: Returns multiple state slices. Consider using more specific hooks
+ * like useGamePhase, useShift, or usePlayer for better performance.
+ */
 export const useGameState = () => {
-    const store = useGameStore();
-
-    return {
+    return useGameStore(useShallow(state => ({
         // Phase
-        phase: store.currentPhase,
-        previousPhase: store.previousPhase,
-        setPhase: store.setPhase,
+        phase: state.currentPhase,
+        previousPhase: state.previousPhase,
+        setPhase: state.setPhase,
 
         // Player
-        player: store.player,
+        player: state.player,
 
         // Shift
-        shiftNumber: store.currentShiftNumber,
-        timeRemaining: store.shiftTimeRemaining,
-        activeCases: store.activeCases,
+        shiftNumber: state.currentShiftNumber,
+        timeRemaining: state.shiftTimeRemaining,
+        activeCases: state.activeCases,
 
         // Board
-        boardEntries: store.boardEntries,
+        boardEntries: state.boardEntries,
 
         // Derived state
-        isInShift: store.currentPhase !== 'MAIN_MENU' &&
-            store.currentPhase !== 'CHARACTER_CREATION' &&
-            store.currentShiftNumber > 0,
-    };
+        isInShift: state.currentPhase !== 'MAIN_MENU' &&
+            state.currentPhase !== 'CHARACTER_CREATION' &&
+            state.currentShiftNumber > 0,
+    })));
 };
 
 // ============================================
