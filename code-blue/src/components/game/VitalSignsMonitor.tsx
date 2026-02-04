@@ -256,6 +256,19 @@ const WaveformCanvas: React.FC<WaveformCanvasProps> = ({
   const timeRef = useRef<number>(0);
   const lastFrameRef = useRef<number>(0);
 
+  // Refs for mutable props to avoid re-initializing the animation loop
+  const generatePointRef = useRef(generatePoint);
+  const colorRef = useRef(color);
+  const speedRef = useRef(speed);
+  const lineWidthRef = useRef(lineWidth);
+
+  useEffect(() => {
+    generatePointRef.current = generatePoint;
+    colorRef.current = color;
+    speedRef.current = speed;
+    lineWidthRef.current = lineWidth;
+  }, [generatePoint, color, speed, lineWidth]);
+
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -274,12 +287,14 @@ const WaveformCanvas: React.FC<WaveformCanvasProps> = ({
 
       timeRef.current += deltaTime;
 
+      const currentSpeed = speedRef.current;
+
       // Shift data left and add new points
-      const newPoints = Math.ceil(speed * deltaTime);
+      const newPoints = Math.ceil(currentSpeed * deltaTime);
       for (let i = 0; i < newPoints; i++) {
         dataRef.current.shift();
-        const t = timeRef.current + (i / speed);
-        dataRef.current.push(generatePoint(t));
+        const t = timeRef.current + (i / currentSpeed);
+        dataRef.current.push(generatePointRef.current(t));
       }
 
       // Clear canvas
@@ -289,9 +304,9 @@ const WaveformCanvas: React.FC<WaveformCanvasProps> = ({
       // keeping clean for "glass" look
 
       // Draw waveform
-      ctx.strokeStyle = color;
-      ctx.lineWidth = lineWidth;
-      ctx.shadowColor = color;
+      ctx.strokeStyle = colorRef.current;
+      ctx.lineWidth = lineWidthRef.current;
+      ctx.shadowColor = colorRef.current;
       ctx.shadowBlur = 4;
       ctx.beginPath();
 
@@ -322,7 +337,7 @@ const WaveformCanvas: React.FC<WaveformCanvasProps> = ({
         cancelAnimationFrame(animationRef.current);
       }
     };
-  }, [width, height, color, generatePoint, speed, lineWidth]);
+  }, [width, height]); // Only re-run if canvas dimensions change
 
   return (
     <canvas
@@ -413,7 +428,7 @@ export const VitalSignsMonitor: React.FC<MonitorProps> = ({
     if (alarmActive && !alarmMuted && hasCritical) {
       // Create alarm beep
       if (!audioContextRef.current) {
-        audioContextRef.current = new (window.AudioContext || (window as any).webkitAudioContext)();
+        audioContextRef.current = new (window.AudioContext || (window as unknown as { webkitAudioContext: new () => AudioContext }).webkitAudioContext)();
       }
 
       const playBeep = () => {
